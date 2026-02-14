@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>坦克大战 - 30关卡双人版</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 主菜单 -->
+        <div id="main-menu" class="screen active">
+            <h1>🎮 坦克大战</h1>
+            <div class="menu-options">
+                <button id="start-1p" class="menu-btn">单人模式</button>
+                <button id="start-2p" class="menu-btn">双人模式</button>
+                <button id="select-level" class="menu-btn">选择关卡</button>
+                <button id="show-controls" class="menu-btn">操作说明</button>
+            </div>
+            <div class="high-score">
+                <span>最高分: <span id="high-score-display">0</span></span>
+            </div>
+        </div>
+
+        <!-- 操作说明 -->
+        <div id="controls-screen" class="screen">
+            <h2>操作说明</h2>
+            <div class="controls-info">
+                <div class="player-controls">
+                    <h3>玩家1 (蓝方)</h3>
+                    <p>移动: W A S D</p>
+                    <p>射击: J</p>
+                    <p>特殊技能: K</p>
+                    <p>暂停: L</p>
+                </div>
+                <div class="player-controls">
+                    <h3>玩家2 (绿方)</h3>
+                    <p>移动: ↑ ↓ ← →</p>
+                    <p>射击: 1</p>
+                    <p>特殊技能: 2</p>
+                    <p>暂停: 3</p>
+                </div>
+            </div>
+            <div class="game-tips">
+                <h3>游戏提示</h3>
+                <p>• 保护基地不被摧毁</p>
+                <p>• 击毁敌方坦克获得分数</p>
+                <p>• 拾取道具增强能力</p>
+                <p>• 每关有3次复活机会</p>
+                <p>• 第30关将面对最终BOSS</p>
+            </div>
+            <button id="back-to-menu" class="menu-btn">返回主菜单</button>
+        </div>
+
+        <!-- 关卡选择 -->
+        <div id="level-select-screen" class="screen">
+            <h2>选择关卡</h2>
+            <div id="level-grid" class="level-grid">
+                <!-- 动态生成关卡按钮 -->
+            </div>
+            <button id="back-from-levels" class="menu-btn">返回主菜单</button>
+        </div>
+
+        <!-- 游戏画面 -->
+        <div id="game-screen" class="screen">
+            <div id="hud">
+                <div class="hud-left">
+                    <div class="player-info" id="player1-info">
+                        <span class="player-name">P1 蓝方</span>
+                        <span>生命: <span id="p1-lives">3</span></span>
+                        <span>分数: <span id="p1-score">0</span></span>
+                    </div>
+                    <div class="player-info" id="player2-info" style="display: none;">
+                        <span class="player-name">P2 绿方</span>
+                        <span>生命: <span id="p2-lives">3</span></span>
+                        <span>分数: <span id="p2-score">0</span></span>
+                    </div>
+                </div>
+                <div class="hud-center">
+                    <span>关卡: <span id="current-level">1</span>/30</span>
+                    <span>击毁: <span id="enemies-destroyed">0</span>/<span id="enemies-total">0</span></span>
+                    <span>场上: <span id="enemy-count">0</span></span>
+                </div>
+                <div class="hud-right">
+                    <span id="game-timer">00:00</span>
+                    <button id="pause-btn" class="small-btn">暂停</button>
+                </div>
+            </div>
+            <canvas id="game-canvas"></canvas>
+        </div>
+
+        <!-- 暂停菜单 -->
+        <div id="pause-menu" class="overlay">
+            <div class="overlay-content">
+                <h2>游戏暂停</h2>
+                <button id="resume-btn" class="menu-btn">继续游戏</button>
+                <button id="restart-btn" class="menu-btn">重新开始</button>
+                <button id="quit-btn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 关卡过渡 -->
+        <div id="level-transition" class="overlay">
+            <div class="overlay-content">
+                <h2 id="transition-title">关卡 1</h2>
+                <p id="transition-subtitle">准备战斗!</p>
+                <p id="transition-objective" class="transition-objective"></p>
+            </div>
+        </div>
+
+        <!-- 关卡完成确认 -->
+        <div id="level-complete" class="overlay">
+            <div class="overlay-content success">
+                <h2>关卡完成!</h2>
+                <div class="complete-stats">
+                    <p>得分: <span id="complete-score">0</span></p>
+                    <p>击毁敌人: <span id="complete-destroyed">0</span>/<span id="complete-total">0</span></p>
+                    <p>用时: <span id="complete-time">00:00</span></p>
+                </div>
+                <p class="next-level-info">下一关: <span id="next-level-name">关卡 2</span></p>
+                <div class="complete-buttons">
+                    <button id="next-level-btn" class="menu-btn primary">进入下一关</button>
+                    <button id="stay-btn" class="menu-btn">返回主菜单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结束 -->
+        <div id="game-over" class="overlay">
+            <div class="overlay-content game-over-content">
+                <h2 id="game-over-title">游戏失败</h2>
+                <div class="gameover-stats">
+                    <p>总分: <span id="final-score">0</span></p>
+                    <p>到达关卡: <span id="reached-level">1</span></p>
+                    <p>击毁敌人: <span id="gameover-destroyed">0</span>/<span id="gameover-total">0</span></p>
+                    <p>用时: <span id="gameover-time">00:00</span></p>
+                </div>
+                <div class="complete-buttons">
+                    <button id="retry-btn" class="menu-btn primary">重新开始本关</button>
+                    <button id="menu-btn" class="menu-btn">返回主菜单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通关成功 -->
+        <div id="victory-screen" class="overlay">
+            <div class="overlay-content victory">
+                <h2>🎉 恭喜通关! 🎉</h2>
+                <div class="victory-stats">
+                    <p>最终得分: <span id="victory-score">0</span></p>
+                    <p>击毁坦克: <span id="tanks-destroyed">0</span></p>
+                    <p>用时: <span id="total-time">00:00</span></p>
+                </div>
+                <button id="play-again-btn" class="menu-btn">再玩一次</button>
+                <button id="victory-menu-btn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/constants.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/entities/Entity.js"></script>
+    <script src="js/entities/Tank.js"></script>
+    <script src="js/entities/PlayerTank.js"></script>
+    <script src="js/entities/EnemyTank.js"></script>
+    <script src="js/entities/BossTank.js"></script>
+    <script src="js/entities/Bullet.js"></script>
+    <script src="js/entities/PowerUp.js"></script>
+    <script src="js/entities/Wall.js"></script>
+    <script src="js/entities/Base.js"></script>
+    <script src="js/Map.js"></script>
+    <script src="js/AI.js"></script>
+    <script src="js/InputHandler.js"></script>
+    <script src="js/Sound.js"></script>
+    <script src="js/Game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
